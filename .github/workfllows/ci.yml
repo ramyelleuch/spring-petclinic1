@@ -9,7 +9,7 @@ jobs:
   build-scan-deploy:
     runs-on: ubuntu-latest
     env:
-      DOCKER_IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/petclinic:latest
+      DOCKER_IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/petclinic1:latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -52,3 +52,13 @@ jobs:
       - name: Push Docker image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker push $DOCKER_IMAGE_NAME
+
+              # Analyse SonarCloud
+      - name: SonarCloud scan
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+          -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
